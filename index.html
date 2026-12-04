@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Task Tracker</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f8;
+      margin: 0;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      background: #ffffff;
+      padding: 1.5rem 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 480px;
+    }
+    h2 {
+      margin-top: 0;
+      color: #222;
+    }
+    form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    input[type="text"], select, button {
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    input[type="text"] {
+      flex: 1;
+    }
+    button {
+      background-color: #2563eb;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #1d4ed8;
+    }
+    .filter-bar {
+      margin-bottom: 12px;
+      font-size: 14px;
+      color: #444;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li {
+      padding: 10px 8px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    li.completed span.title {
+      text-decoration: line-through;
+      color: #888;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Task Tracker</h2>
+
+    <form id="task-form">
+      <input type="text" id="task-input" placeholder="Enter a new task..." required />
+      <select id="priority-select">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <button type="submit">Add</button>
+    </form>
+
+    <div class="filter-bar">
+      <label for="filter-select">Filter by Priority: </label>
+      <select id="filter-select">
+        <option value="All">All</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+    </div>
+
+    <ul id="task-list"></ul>
+  </div>
+
+  <script>
+    let tasks = [
+      { id: 1, title: 'Initialize Git repository', priority: 'High', completed: true },
+      { id: 2, title: 'Create standalone HTML page', priority: 'Medium', completed: false },
+      { id: 3, title: 'Deploy to GitHub Pages', priority: 'High', completed: false }
+    ];
+
+    const taskForm = document.getElementById('task-form');
+    const taskInput = document.getElementById('task-input');
+    const prioritySelect = document.getElementById('priority-select');
+    const filterSelect = document.getElementById('filter-select');
+    const taskList = document.getElementById('task-list');
+
+    function renderTasks() {
+      const currentFilter = filterSelect.value;
+      taskList.innerHTML = '';
+
+      const filtered = tasks.filter(task =>
+        currentFilter === 'All' || task.priority === currentFilter
+      );
+
+      filtered.forEach(task => {
+        const li = document.createElement('li');
+        if (task.completed) li.classList.add('completed');
+
+        li.innerHTML = `
+          <span class="title">${task.title}</span>
+          <span class="badge">${task.priority}</span>
+        `;
+
+        li.addEventListener('click', () => {
+          task.completed = !task.completed;
+          renderTasks();
+        });
+
+        taskList.appendChild(li);
+      });
+    }
+
+    taskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = taskInput.value.trim();
+      if (!title) return;
+
+      tasks.push({
+        id: Date.now(),
+        title,
+        priority: prioritySelect.value,
+        completed: false
+      });
+
+      taskInput.value = '';
+      renderTasks();
+    });
+
+    filterSelect.addEventListener('change', renderTasks);
+
+    renderTasks();
+  </script>
+</body>
+</html>
